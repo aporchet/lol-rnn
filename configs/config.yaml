@@ -1,0 +1,24 @@
+defaults:
+  - data: minutes
+  - model: recurrent
+  - _self_
+
+task: many_to_one          # many_to_one | many_to_many | lm
+resume_run_id: null        # id MLflow d'un run à reprendre
+
+train:
+  epochs: 30
+  batch_size: 256
+  lr: 1.0e-3
+  weight_decay: 0.0
+  patience: 5              # early stopping
+  seed: 42
+  device: cuda
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: ${task}-${data.name}
+
+paths:
+  processed: data/processed
+  checkpoints: checkpoints
