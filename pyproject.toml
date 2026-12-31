@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Alexandre Porchet", email = "alexandreporchet@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "hydra-core>=1.3.8",
     "lightgbm>=4.7.0",
@@ -19,6 +19,7 @@ dependencies = [
     "scikit-learn>=1.10.0",
     "torch>=2.16.0",
     "tqdm>=4.70.2",
+    "xgboost>=3.5.0",
 ]
 
 [project.scripts]

@@ -4,7 +4,9 @@ import matplotlib.pyplot as plt
 
 BLUE = "#257de0"     # équipe bleue / victoire bleue
 RED = "#ec4647"      # équipe rouge / victoire rouge
-GREY = "#8a8a8a"     # références (50 %, zéro...)
+GREY = "#8a8a8a"     # références (50 %, zéro, règle du gold...)
+# Couleurs des modèles comparés (ordre fixe, une couleur = un modèle dans tout le notebook)
+MODEL_COLORS = ["#257de0", "#f47230", "#00b894", "#6a4ce2", "#ee7fac", "#008a17"]
 TEXT = "#191919"
 TEXT_2 = "#666666"
 

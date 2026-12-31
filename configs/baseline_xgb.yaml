@@ -1,0 +1,27 @@
+# Baseline XGBoost : un modèle par (jeu de features, horizon)
+#   uv run scripts/train_baselines.py
+#   uv run scripts/train_baselines.py xgb.max_depth=6 feature_sets=[history]
+
+horizons: [5, 10, 15, 20, 25, 30, 35, 40]
+feature_sets: [snapshot, history]
+lags: [5, 10]                # variations sur les 5 et 10 dernières minutes (variante history)
+seed: 42
+
+xgb:
+  n_estimators: 3000         # plafond : l'early stopping choisit le vrai nombre d'arbres
+  early_stopping_rounds: 100
+  learning_rate: 0.03
+  max_depth: 4
+  min_child_weight: 5
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_lambda: 1.0
+  tree_method: hist
+  device: cpu                # "cuda" marche aussi, mais sur ~23k lignes le CPU suffit
+
+mlflow:
+  experiment: baselines-xgb
+
+hydra:
+  run:
+    dir: outputs/baselines/${now:%Y-%m-%d_%H-%M-%S}
