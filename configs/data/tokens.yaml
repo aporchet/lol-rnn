@@ -1,0 +1,5 @@
+# Représentation 2 : une partie = séquence de tokens d'événements
+name: tokens
+level: fine            # coarse | fine
+minute_tokens: true    # insère un token <min> à chaque minute écoulée
+embedding_dim: 32

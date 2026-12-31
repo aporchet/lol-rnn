@@ -1,0 +1,32 @@
+defaults:
+  - data: minutes            # minutes | tokens
+  - model: recurrent
+  - _self_
+
+task: many_to_one
+resume_run_id: null          # id d'un run MLflow à reprendre (la config est relue du checkpoint)
+run_name: null               # par défaut : <représentation>-<cellule>-h<taille>-l<couches>-<pooling>
+
+train:
+  epochs: 60
+  batch_size: 256
+  lr: 2.0e-3
+  weight_decay: 1.0e-4
+  grad_clip: 1.0             # indispensable pour le RNN simple (explosion du gradient)
+  patience: 10               # early stopping sur le critère de sélection (validation)
+  lr_patience: 3             # learning rate divisé par 2 après 3 epochs sans progrès
+  selection_metric: auc_wmean  # AUC moyenne pondérée par le nb de parties par horizon (auc_mean : non pondérée)
+  min_horizon: 3             # préfixes d'entraînement coupés entre la minute 3 et la fin
+  num_workers: 0             # 0 conseillé sous Windows
+  seed: 42
+  device: cuda
+
+mlflow:
+  experiment: ${task}
+
+hydra:
+  run:
+    dir: outputs/train/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.num}

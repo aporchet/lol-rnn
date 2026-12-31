@@ -1,0 +1,5 @@
+cell: lstm             # rnn | gru | lstm
+hidden_size: 64
+num_layers: 1
+dropout: 0.2
+pooling: last          # last | mean | max (attention : partie 7)

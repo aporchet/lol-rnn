@@ -11,6 +11,10 @@ def setup_mlflow(experiment: str) -> None:
     # Chemin absolu : le notebook (lancé depuis notebooks/) et les scripts (lancés depuis
     # la racine) lisent et écrivent dans la même base.
     mlflow.set_tracking_uri(f"sqlite:///{MLFLOW_DB.as_posix()}")
+    client = mlflow.MlflowClient()
+    exp = client.get_experiment_by_name(experiment)
+    if exp is not None and exp.lifecycle_stage == "deleted":
+        client.restore_experiment(exp.experiment_id)  # sinon MLflow refuse de la réutiliser
     mlflow.set_experiment(experiment)
 
 

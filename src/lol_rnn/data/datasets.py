@@ -54,23 +54,34 @@ def minute_sequences(minutes: pd.DataFrame, features: list[str]) -> dict:
 class GameSequenceDataset(Dataset):
     """Une partie = (séquence d'entrée, temps de chaque pas, label blue_win).
 
-    horizon : si donné (en minutes), on ne garde que les pas avec t <= horizon.
-    C'est ce qui permet de comparer les représentations « à temps de jeu égal ».
+    horizon        : si donné (en minutes), on ne garde que les pas avec t <= horizon.
+                     C'est ce qui permet de comparer les représentations à temps de jeu égal.
+    random_horizon : (entraînement) à chaque tirage, la partie est coupée à une minute
+                     aléatoire entre min_horizon et sa dernière minute. Un même modèle apprend
+                     ainsi à prédire depuis n'importe quel moment de la partie.
     """
 
-    def __init__(self, games: pd.DataFrame, seqs: dict, horizon: float | None = None):
+    def __init__(self, games: pd.DataFrame, seqs: dict, horizon: float | None = None,
+                 random_horizon: bool = False, min_horizon: int = 3):
         self.match_ids = games["match_id"].tolist()
         self.labels = games["blue_win"].to_numpy(np.float32)
+        self.last_minute = (games["n_minutes"] - 1).to_numpy()
         self.seqs = seqs
         self.horizon = horizon
+        self.random_horizon = random_horizon
+        self.min_horizon = min_horizon
 
     def __len__(self) -> int:
         return len(self.match_ids)
 
     def __getitem__(self, i: int) -> dict:
         x, t = self.seqs[self.match_ids[i]]
-        if self.horizon is not None:
-            keep = max(1, int(np.searchsorted(t, self.horizon, side="right")))
+        h = self.horizon
+        if self.random_horizon:
+            hi = max(self.min_horizon, int(self.last_minute[i]))
+            h = int(torch.randint(self.min_horizon, hi + 1, (1,)))
+        if h is not None:
+            keep = max(1, int(np.searchsorted(t, h, side="right")))
             x, t = x[:keep], t[:keep]
         return {"x": torch.from_numpy(np.ascontiguousarray(x)),
                 "t": torch.from_numpy(np.ascontiguousarray(t)),
